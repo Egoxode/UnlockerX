@@ -1,0 +1,125 @@
+#pragma code_page(65001) // this file is UTF-8 (Russian version info)
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+
+// Embed the application manifest (administrator + common controls v6 + DPI).
+// The preview build (build.bat preview) runs unelevated for UI work.
+#ifdef UNLOCKERX_PREVIEW
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "preview.manifest"
+#else
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+#endif
+
+IDI_APP ICON "app.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     UNLOCKERX_VERSION
+PRODUCTVERSION  UNLOCKERX_VERSION
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041904B0" // Russian, Unicode
+        BEGIN
+            // Task Manager shows FileDescription as the process name.
+            VALUE "FileDescription",  "UnlockerX"
+            VALUE "Comments",         "Разблокировка файлов и папок без драйвера"
+            VALUE "LegalCopyright",   "© 2026 Egoxode"
+            VALUE "ProductName",      "UnlockerX"
+            VALUE "FileVersion",      UNLOCKERX_VERSION_STR
+            VALUE "ProductVersion",   UNLOCKERX_VERSION_STR
+            VALUE "InternalName",     "UnlockerX"
+            VALUE "OriginalFilename", "UnlockerX.exe"
+        END
+        BLOCK "040904B0" // English (US), Unicode
+        BEGIN
+            VALUE "FileDescription",  "UnlockerX"
+            VALUE "Comments",         "Unlocks files and folders without a driver"
+            VALUE "LegalCopyright",   "© 2026 Egoxode"
+            VALUE "ProductName",      "UnlockerX"
+            VALUE "FileVersion",      UNLOCKERX_VERSION_STR
+            VALUE "ProductVersion",   UNLOCKERX_VERSION_STR
+            VALUE "InternalName",     "UnlockerX"
+            VALUE "OriginalFilename", "UnlockerX.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200, 0x0419, 1200
+    END
+END
+
+// The dialogs follow the original Unlocker 1.9.2 dialogs #101, #109 and #107
+// (controls and their order) in the Windows 11 font. Their texts come from
+// strings.cpp at run time, in the language chosen there; IDD_MAIN and
+// IDD_NOLOCK are sized to their content (main.cpp), so the geometry below is
+// only a starting point.
+
+IDD_MAIN DIALOGEX 0, 0, 398, 279
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU |
+      WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "UnlockerX"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    CONTROL         "", IDC_LIST, "SysListView32",
+                    LVS_REPORT | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER | WS_TABSTOP,
+                    7, 7, 384, 245
+    COMBOBOX        IDC_ACTION, 7, 259, 88, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "", IDC_KILL, 119, 258, 65, 14
+    PUSHBUTTON      "", IDC_UNLOCK, 188, 258, 65, 14
+    PUSHBUTTON      "", IDC_UNLOCK_ALL, 257, 258, 65, 14
+    DEFPUSHBUTTON   "", IDCANCEL, 326, 258, 65, 14
+END
+
+IDD_NOLOCK DIALOGEX 0, 0, 270, 79
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "UnlockerX"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "", IDC_MESSAGE, 7, 7, 256, 48, SS_NOPREFIX | SS_EDITCONTROL
+    COMBOBOX        IDC_ACTION, 7, 60, 94, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "", IDOK, 105, 59, 77, 14
+    DEFPUSHBUTTON   "", IDCANCEL, 186, 59, 77, 14
+END
+
+// Message box that follows the theme (the system MessageBox stays light).
+// Icon and text on top, buttons below; sized to the text at run time.
+IDD_MESSAGE DIALOGEX 0, 0, 200, 60
+STYLE DS_SETFONT | DS_CENTER | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "UnlockerX"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    CONTROL         "", IDC_MSG_ICON, "Static", SS_ICON | SS_REALSIZECONTROL, 7, 7, 20, 20
+    LTEXT           "", IDC_MSG_TEXT, 36, 7, 157, 20, SS_NOPREFIX | SS_EDITCONTROL
+    DEFPUSHBUTTON   "", IDOK, 143, 39, 50, 14
+    PUSHBUTTON      "", IDYES, 89, 39, 50, 14
+    PUSHBUTTON      "", IDNO, 143, 39, 50, 14
+END
+
+// Scan progress, after the original #110: only a progress bar. Shown when a
+// scan takes a while; closing it (Esc, the close button) cancels the scan.
+IDD_PROGRESS DIALOGEX 0, 0, 151, 26
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "UnlockerX"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    CONTROL         "", IDC_PROGRESS, "msctls_progress32", 0x0, 7, 7, 137, 12
+END
+
+// One row: the name, then OK / Cancel.
+IDD_RENAME DIALOGEX 0, 0, 316, 28
+STYLE DS_SETFONT | DS_CENTER | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "UnlockerX"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    EDITTEXT        IDC_NAME, 7, 7, 194, 14, ES_AUTOHSCROLL | ES_MULTILINE
+    DEFPUSHBUTTON   "", IDOK, 205, 7, 50, 14
+    PUSHBUTTON      "", IDCANCEL, 259, 7, 50, 14
+END
