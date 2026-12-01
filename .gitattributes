@@ -1,0 +1,4 @@
+# Store text with LF; check out Windows scripts with CRLF so cmd parses them.
+* text=auto
+*.bat text eol=crlf
+*.ps1 text eol=crlf
