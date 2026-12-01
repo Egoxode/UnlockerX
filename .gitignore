@@ -1,0 +1,13 @@
+# Build output: exes in build\, intermediates in build\obj\ (see build.bat).
+/build/
+# CMake / Visual Studio
+/out/
+.vs/
+*.user
+# Binaries of the original Unlocker: local reference only, not redistributed.
+/original/
+# Local Claude Code settings and stray temp files.
+.claude/settings.local.json
+.claude/launch.json
+*.log
+*.tmp
